@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>技术预见研究周报</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./reports.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#weekly-content">跳到本周内容</a>
+  <div class="layout">
+    <aside class="sidebar" aria-label="研究周报目录">
+      <header class="masthead">
+        <span class="book" aria-hidden="true"></span>
+        <div><span class="subject">技术预见研究</span><div class="site-name">研究周报</div></div>
+      </header>
+      <div class="archive">
+        <h2 class="archive-title">按周归档</h2>
+        <nav id="week-nav" aria-label="选择周报"></nav>
+      </div>
+      <div class="mobile-archive">
+        <label for="week-select">选择周报</label>
+        <div class="select-wrap"><select id="week-select"></select></div>
+      </div>
+    </aside>
+    <main id="weekly-content" tabindex="-1">
+      <div class="main-wrap">
+        <div class="tools">
+          <span id="report-period" class="period"></span>
+          <div class="tool-actions">
+            <button id="jump-to-talk" type="button" aria-controls="current-talk" hidden>看组会讲稿</button>
+            <button id="print-week" type="button" hidden><span class="print-icon" aria-hidden="true"></span>打印本周</button>
+          </div>
+        </div>
+        <article id="report-content"></article>
+        <noscript><p>请开启 JavaScript 以查阅周报并切换周次。</p></noscript>
+        <p id="navigation-status" class="visually-hidden" aria-live="polite"></p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
