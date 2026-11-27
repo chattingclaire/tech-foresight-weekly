@@ -153,3 +153,11 @@ h1 { color: var(--ink); font: 700 clamp(2rem, 3.4vw, 3.1rem)/1.25 var(--serif); 
 .data-table th { color: var(--ink); background: #f1f6f5; font-weight: 650; white-space: nowrap; }
 .data-table td { min-width: 6rem; overflow-wrap: anywhere; }
 @media print { .table-wrap { overflow: visible; } .data-table { font-size: .8rem; } }
+
+.block-h3 { margin-top: 1.5rem; color: var(--ink); font-size: 1.08rem; line-height: 1.6; }
+.section-text p { margin-top: .7rem; }
+.photo { margin: 1.1rem 0 0; }
+.photo img { display: block; width: 100%; height: auto; border: 1px solid #e2e8e8; border-radius: .3rem; background: white; }
+.photo figcaption { margin-top: .45rem; color: var(--quiet); font-size: .88rem; line-height: 1.6; }
+.callout { margin-top: 1rem; padding: .75rem 1rem; border-left: .22rem solid var(--teal); background: #eff7f4; color: #1b3a40; line-height: 1.75; }
+@media print { .photo { break-inside: avoid; } }

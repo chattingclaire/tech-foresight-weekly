@@ -196,33 +196,62 @@
       progress.append(group);
       fragment.append(progress);
     }
+    function tableNode(tbl) {
+      const head = asList(tbl?.head).map(text);
+      const rows = asList(tbl?.rows).filter(Array.isArray);
+      if (!head.length || !rows.length) return null;
+      const wrap = el("div", "table-wrap");
+      if (text(tbl.caption)) wrap.append(el("p", "table-caption", text(tbl.caption)));
+      const table = el("table", "data-table");
+      const thead = el("thead"); const tr = el("tr");
+      for (const h of head) tr.append(el("th", "", h));
+      thead.append(tr); table.append(thead);
+      const tbody = el("tbody");
+      for (const row of rows) {
+        const r = el("tr");
+        for (const cell of row) r.append(el("td", "", String(cell ?? "")));
+        tbody.append(r);
+      }
+      table.append(tbody); wrap.append(table);
+      return wrap;
+    }
+    function listNode(items, ordered) {
+      const vals = asList(items).map(text).filter(Boolean);
+      if (!vals.length) return null;
+      const ul = el(ordered ? "ol" : "ul", "next-list");
+      for (const v of vals) ul.append(el("li", "", v));
+      return ul;
+    }
+    function figureNode(f) {
+      if (!text(f?.src)) return null;
+      const fig = el("figure", "photo");
+      const img = el("img");
+      img.src = text(f.src); img.alt = text(f.alt) || text(f.caption) || ""; img.loading = "lazy";
+      fig.append(img);
+      if (text(f.caption)) fig.append(el("figcaption", "", text(f.caption)));
+      return fig;
+    }
+    function blockNode(b) {
+      if (!b) return null;
+      if (text(b.h3)) return el("h3", "block-h3", text(b.h3));
+      if (b.p) { const d = el("div", "section-text"); paragraphs(d, b.p); return d; }
+      if (b.list) return listNode(b.list, false);
+      if (b.steps) return listNode(b.steps, true);
+      if (b.table) return tableNode(b.table);
+      if (b.img) return figureNode(b.img);
+      if (b.note) return el("p", "callout", text(b.note));
+      return null;
+    }
     for (const extra of asList(week.sections)) {
       if (!text(extra?.title)) continue;
       const node = section(text(extra.title));
-      for (const para of asList(extra.text).map(text).filter(Boolean)) node.append(el("p", "section-text", para));
-      for (const tbl of asList(extra.tables)) {
-        const head = asList(tbl?.head).map(text);
-        const rows = asList(tbl?.rows).filter(Array.isArray);
-        if (!head.length || !rows.length) continue;
-        const wrap = el("div", "table-wrap");
-        if (text(tbl.caption)) wrap.append(el("p", "table-caption", text(tbl.caption)));
-        const table = el("table", "data-table");
-        const thead = el("thead"); const tr = el("tr");
-        for (const h of head) tr.append(el("th", "", h));
-        thead.append(tr); table.append(thead);
-        const tbody = el("tbody");
-        for (const row of rows) {
-          const r = el("tr");
-          for (const cell of row) r.append(el("td", "", String(cell ?? "")));
-          tbody.append(r);
-        }
-        table.append(tbody); wrap.append(table); node.append(wrap);
-      }
-      const items = asList(extra.items).map(text).filter(Boolean);
-      if (items.length) {
-        const ul = el("ul", "next-list");
-        for (const item of items) ul.append(el("li", "", item));
-        node.append(ul);
+      const blocks = [];
+      for (const para of asList(extra.text)) blocks.push({ p: para });
+      for (const t of asList(extra.tables)) blocks.push({ table: t });
+      if (asList(extra.items).length) blocks.push({ list: extra.items });
+      for (const b of [...blocks, ...asList(extra.blocks)]) {
+        const n = blockNode(b);
+        if (n) node.append(n);
       }
       if (node.childElementCount > 1) fragment.append(node);
     }
