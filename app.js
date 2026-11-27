@@ -185,7 +185,7 @@
     const chart = createChart(week.chart);
     if (chart) fragment.append(chart);
     if (findings.length) {
-      const progress = section("本周进展");
+      const progress = section(text(week.findingsTitle) || "本周进展");
       const group = el("div", "findings");
       for (const finding of findings) {
         const row = el("div", "finding");
@@ -197,13 +197,34 @@
       fragment.append(progress);
     }
     for (const extra of asList(week.sections)) {
-      const items = asList(extra?.items).map(text).filter(Boolean);
-      if (!text(extra?.title) || !items.length) continue;
+      if (!text(extra?.title)) continue;
       const node = section(text(extra.title));
-      const ul = el("ul", "next-list");
-      for (const item of items) ul.append(el("li", "", item));
-      node.append(ul);
-      fragment.append(node);
+      for (const para of asList(extra.text).map(text).filter(Boolean)) node.append(el("p", "section-text", para));
+      for (const tbl of asList(extra.tables)) {
+        const head = asList(tbl?.head).map(text);
+        const rows = asList(tbl?.rows).filter(Array.isArray);
+        if (!head.length || !rows.length) continue;
+        const wrap = el("div", "table-wrap");
+        if (text(tbl.caption)) wrap.append(el("p", "table-caption", text(tbl.caption)));
+        const table = el("table", "data-table");
+        const thead = el("thead"); const tr = el("tr");
+        for (const h of head) tr.append(el("th", "", h));
+        thead.append(tr); table.append(thead);
+        const tbody = el("tbody");
+        for (const row of rows) {
+          const r = el("tr");
+          for (const cell of row) r.append(el("td", "", String(cell ?? "")));
+          tbody.append(r);
+        }
+        table.append(tbody); wrap.append(table); node.append(wrap);
+      }
+      const items = asList(extra.items).map(text).filter(Boolean);
+      if (items.length) {
+        const ul = el("ul", "next-list");
+        for (const item of items) ul.append(el("li", "", item));
+        node.append(ul);
+      }
+      if (node.childElementCount > 1) fragment.append(node);
     }
     const steps = asList(week.next).map(text).filter(Boolean);
     if (steps.length) {

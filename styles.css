@@ -144,3 +144,12 @@ h1 { color: var(--ink); font: 700 clamp(2rem, 3.4vw, 3.1rem)/1.25 var(--serif); 
   .bar,.track,.key { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   p,li { orphans: 2; widows: 2; }
 }
+
+.section-text { margin-top: .8rem; font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+.table-wrap { margin-top: 1rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-caption { margin-bottom: .4rem; color: var(--quiet); font-size: .9rem; }
+.data-table { width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.6; }
+.data-table th, .data-table td { padding: .5rem .6rem; border-bottom: 1px solid #e2e8e8; text-align: left; vertical-align: top; }
+.data-table th { color: var(--ink); background: #f1f6f5; font-weight: 650; white-space: nowrap; }
+.data-table td { min-width: 6rem; overflow-wrap: anywhere; }
+@media print { .table-wrap { overflow: visible; } .data-table { font-size: .8rem; } }
