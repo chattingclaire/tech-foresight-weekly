@@ -196,6 +196,15 @@
       progress.append(group);
       fragment.append(progress);
     }
+    for (const extra of asList(week.sections)) {
+      const items = asList(extra?.items).map(text).filter(Boolean);
+      if (!text(extra?.title) || !items.length) continue;
+      const node = section(text(extra.title));
+      const ul = el("ul", "next-list");
+      for (const item of items) ul.append(el("li", "", item));
+      node.append(ul);
+      fragment.append(node);
+    }
     const steps = asList(week.next).map(text).filter(Boolean);
     if (steps.length) {
       const next = section("下一步");
