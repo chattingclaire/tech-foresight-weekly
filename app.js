@@ -270,9 +270,29 @@
       if (b.note) return el("p", "callout", text(b.note));
       return null;
     }
-    for (const extra of asList(week.sections)) {
-      if (!text(extra?.title)) continue;
+    const extraSections = asList(week.sections).filter(extra => text(extra?.title));
+    if (extraSections.length >= 4) {
+      const toc = el("nav", "section-toc");
+      toc.setAttribute("aria-label", "本期章节目录");
+      toc.append(el("span", "toc-label", "本期目录"));
+      const tocList = el("div", "toc-links");
+      extraSections.forEach((extra, idx) => {
+        const sid = "sec-" + (idx + 1);
+        const a = el("a", "toc-link", text(extra.title));
+        a.href = "#" + sid;
+        a.addEventListener("click", e => {
+          e.preventDefault();
+          const target = document.getElementById(sid);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        tocList.append(a);
+      });
+      toc.append(tocList);
+      fragment.append(toc);
+    }
+    extraSections.forEach((extra, idx) => {
       const node = section(text(extra.title));
+      node.id = "sec-" + (idx + 1);
       const blocks = [];
       for (const para of asList(extra.text)) blocks.push({ p: para });
       for (const t of asList(extra.tables)) blocks.push({ table: t });
@@ -282,7 +302,7 @@
         if (n) node.append(n);
       }
       if (node.childElementCount > 1) fragment.append(node);
-    }
+    });
     const steps = asList(week.next).map(text).filter(Boolean);
     if (steps.length) {
       const next = section("下一步");
