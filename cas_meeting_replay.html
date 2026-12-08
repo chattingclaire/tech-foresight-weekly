@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>生态环境 2035 技术预见 · 复杂系统 3D 会议室树状推演仿真</title>
+<style>
+  :root {
+    --page-bg: #eef2f7;
+    --card-bg: #ffffff;
+    --sub-bg: #f8fafc;
+    --border: #cbd5e1;
+    --ink: #0f172a;
+    --muted: #475569;
+    --accent: #2563eb;
+    --ok: #059669;
+    --warn: #d97706;
+    --err: #dc2626;
+    --vio: #7c3aed;
+    --rad: 12px;
+    --font-s: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-m: 'Consolas', 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-s);
+    color: var(--ink);
+    background: #e2e8f0; padding: 18px; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .app {
+    width: min(1480px, 96vw); height: min(860px, 94vh); box-shadow: 0 12px 32px rgba(15,23,42,0.14);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--rad);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 13px;
+    background: var(--sub-bg);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-tag {
+    font-family: var(--font-m);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(37, 99, 235, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(37, 99, 235, 0.3);
+    white-space: nowrap;
+  }
+  .brand-title {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ctrls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .btn {
+    background: var(--card-bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: var(--font-s);
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.on {
+    background: rgba(37, 99, 235, 0.13);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    flex: 1.55; min-height: 460px;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+  }
+  .canvas-box:active { cursor: grabbing; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .hud-tl {
+    position: absolute;
+    left: 11px; top: 9px;
+    display: flex;
+    gap: 7px;
+    pointer-events: none;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11px;
+    color: #0f172a;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    white-space: nowrap;
+  }
+  .chip b { font-family: var(--font-m); color: #2563eb; }
+  .chip.ok b { color: #059669; }
+  .hud-bot {
+    position: absolute;
+    left: 11px; right: 11px; bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .legend {
+    display: flex;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 10.5px;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .sw {
+    display: inline-block;
+    width: 12px; height: 3.5px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: 2px;
+  }
+  .hint {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 10.5px;
+    color: #475569;
+    white-space: nowrap;
+  }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    flex: 0.9; min-height: 220px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sim-two-col {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    background: var(--sub-bg);
+  }
+  .tab {
+    padding: 7px 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .pane-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 11px;
+    min-height: 0;
+  }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  .st-tag {
+    font-family: var(--font-m);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .st-head {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+  .op-list {
+    list-style: none;
+    margin-bottom: 8px;
+  }
+  .op-list li {
+    font-size: 11px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    margin-bottom: 4px;
+    border: 1px solid var(--border);
+    background: var(--sub-bg);
+    display: flex;
+    gap: 5px;
+    align-items: flex-start;
+  }
+  .op-badge {
+    font-family: var(--font-m);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0px 4px;
+    border-radius: 3px;
+    white-space: nowrap;
+    margin-top: 1px;
+  }
+  .op-add { background: rgba(5,150,105,0.15); color: var(--ok); }
+  .op-keep { background: rgba(37,99,235,0.14); color: var(--accent); }
+  .op-fork { background: rgba(217,119,6,0.16); color: var(--warn); }
+  .op-warn { background: rgba(217,119,6,0.18); color: var(--warn); }
+  .op-prune { background: rgba(220,38,38,0.14); color: var(--err); }
+  .op-info { background: rgba(100,116,139,0.14); color: var(--muted); }
+  .quote-card {
+    background: var(--sub-bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 7px 9px;
+  }
+  .q-who {
+    font-size: 10.8px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .q-txt {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.48;
+  }
+  .node-box {
+    background: var(--sub-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 9px;
+    margin-bottom: 7px;
+  }
+  .node-box h4 {
+    font-size: 12px;
+    margin-bottom: 3px;
+  }
+  .node-meta {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 9px;
+  }
+  .kpi {
+    background: var(--sub-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+  .kpi-l { font-size: 10px; color: var(--muted); }
+  .kpi-v { font-family: var(--font-m); font-size: 16px; font-weight: 700; }
+  .f25-item {
+    display: flex;
+    gap: 6px;
+    padding: 4px 5px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10.8px;
+    align-items: flex-start;
+  }
+  .f25-id { font-family: var(--font-m); font-weight: 700; color: var(--accent); min-width: 28px; }
+  .f25-pill {
+    margin-left: auto;
+    font-family: var(--font-m);
+    font-size: 9.2px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .f25-pill.core { background: rgba(5,150,105,0.15); color: var(--ok); }
+  .f25-pill.full { background: rgba(37,99,235,0.14); color: var(--accent); }
+  .f25-pill.extra { background: rgba(217,119,6,0.15); color: var(--warn); }
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    padding: 7px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--sub-bg);
+  }
+  .step-btn {
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--muted);
+    border-radius: 5px;
+    padding: 4px 3px;
+    font-size: 10.2px;
+    text-align: center;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .step-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .step-btn.done { border-color: rgba(5,150,105,0.45); color: var(--ok); }
+  .step-btn.cur {
+    background: rgba(37,99,235,0.14);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  @media (max-width: 640px) {
+    .workspace { grid-template-columns: 1fr; height: auto !important; }
+    .canvas-box { height: 300px; border-right: none; border-bottom: 1px solid var(--border); }
+    .sidebar { height: 240px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-tag">CAS-ABM 3D</span>
+      <span class="brand-title">复杂系统多智能体会议室 · 树状决策演化仿真（V2.3 + LocalRAG v2）</span>
+    </div>
+    <div class="ctrls">
+      <button class="btn on" id="btnPlay">⏸ 推演中</button>
+      <button class="btn" id="btnPrev">◀</button>
+      <button class="btn" id="btnNext">▶</button>
+      <button class="btn on" id="btnTop">🌳 2D树状会议室</button>
+      <button class="btn" id="btnIso">🏛 3D等轴测</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-box" id="cbox">
+      <canvas id="scene"></canvas>
+      <div class="hud-tl">
+        <div class="chip" id="hudStage"><b>S1</b> · 分组工位初选</div>
+        <div class="chip ok" id="hudMetric">状态：<b>125 题输入</b></div>
+      </div>
+      <div class="hud-bot">
+        <div class="legend">
+          <span><i class="sw" style="background:#2563eb"></i>收敛树</span>
+          <span><i class="sw" style="background:#059669"></i>档案库</span>
+          <span><i class="sw" style="background:#d97706"></i>异议/黄牌</span>
+          <span><i class="sw" style="background:#7c3aed"></i>答辩</span>
+        </div>
+        <div class="hint">拖拽旋转3D · 点击节点</div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="tabs">
+        <div class="tab active" data-t="sim">推演与树变化</div>
+        <div class="tab" data-t="node">工位/专家档案</div>
+        <div class="tab" data-t="stat">系统指标与终稿</div>
+      </div>
+      <div class="pane-wrap">
+        <div class="pane active" id="p-sim">
+          <div class="st-tag" id="stTag"></div>
+          <div class="st-head" id="stHead"></div>
+          <div class="sim-two-col">
+            <ul class="op-list" id="opList" style="margin-bottom:0"></ul>
+            <div class="quote-card">
+              <div class="q-who" id="qWho"></div>
+              <div class="q-txt" id="qTxt"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" id="p-node">
+          <div id="nodeInspector"></div>
+        </div>
+
+        <div class="pane" id="p-stat">
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-l">S2 复赛候选池</div><div class="kpi-v" style="color:var(--ok)">23 / 25</div></div>
+            <div class="kpi"><div class="kpi-l">S5 最终 25 项</div><div class="kpi-v" style="color:var(--accent)">19 / 25</div></div>
+            <div class="kpi"><div class="kpi-l">Tier 3 盲区突破</div><div class="kpi-v" style="color:var(--ok)">3 项 ★</div></div>
+            <div class="kpi"><div class="kpi-l">离线 RAG 调用</div><div class="kpi-v">100 次</div></div>
+          </div>
+          <div style="font-size:10.5px;color:var(--muted);margin-bottom:5px;">最终 25 项输出树叶（点击左图节点可切换视角）：</div>
+          <div id="f25Box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stepper" id="stepper"></div>
+</div>
+
+<script>
+const D = {"groups": [{"idx": 0, "code": "SD1", "label": "大气污染防治", "color": "#2563eb", "members": [{"name": "谢品华", "role": "组长", "aff": "大气污染防治", "rag_n": 6, "s1_ids": [41, 43, 46], "s1_stmt": "本组紧扣PM2.5与臭氧协同防控（[POL:OV-2]）及“监测—模式预测—精准调控”闭环（[POL:SD1-6]），同簇比选推荐3项：41居本域第1、生活全卷第4，为协同调控核心；监测簇选体系级光学立体网43，优先于单点载荷42/45及工具44；模拟簇选46突破自适应网格预报瓶颈。48/50为2024年近熟末端，47预计2024年落地，40/49/51重要度偏低，均剔除。", "s37_stance": "", "s37_text": "", "s4_vote": "-#33 → +#79", "s4_stmt": "初稿保留大气域“监测43—预测46—调控41”闭环，我全力支持。结合审查与答辩仅提1处调整：赞同葛全胜组长让出偏软性核算的第7项（原课题33），回补远期第3的生态域，增选原课题79（草原多功能恢复，域经济#1、2028年），与71、76共筑屏障[POL:SD5-7]。71属高寒屏障刚需应留；从模式与业务衔接看，121与28、118上下游互补，支持保留121[POL:SD8-4]。"}], "s2_ids": [41, 43, 46], "dep_ids": [], "s2_stmt": "紧扣PM2.5与臭氧协同防控([POL:OV-2])及“监测—模式预测—精准调控”闭环([POL:SD1-6])，本域有效独立链为3条，维持推荐41、43、46。复核候补池：42(低轨单点载荷，高分五号已业务运行)、44(源清单工具)、45(高轨单段遥感)均同簇让位于体系级立体网43([POL:SD1-2])；47及48(高RI单一脱硝)预计2024年落地，按前瞻边界剔除。43(涉仪器边界)、46(涉气候模式边界)保留并标[跨领域待统筹]，交全体会核定。", "rag_sum": 6}, {"idx": 1, "code": "SD2", "label": "土壤污染防治", "color": "#d97706", "members": [{"name": "骆永明", "role": "组长", "aff": "土壤污染防治", "rag_n": 6, "s1_ids": [108, 109, 101, 98], "s1_stmt": "本域远期重要度居首，按“溯源预警—风险管控—土水协同—绿色修复”闭环分簇去重推4项：108（全卷#3，RI0.26）攻土水协同修复[POL:SD2-3]；109（域经济#1，RI0.29）保棕地安全利用[POL:SD2-7]；101（全卷#8，2028）引领前沿生物修复[POL:SD2-6]，胜高RI的100[跨领域待统筹]；98（生活80）补源解析预警短板[POL:SD2-5]。", "s37_stance": "", "s37_text": "", "s4_vote": "-#33 → +#79", "s4_stmt": "土壤组与副组长廖晓勇共识接受初稿3席（98溯源预警、101生物绿色修复、108场地土水协同），已构成“源控—风控—绿色修复”全链条，不另争109。赞同葛全胜组长让出偏软性核算的33号，建议调补给远期第3却仅2席的生态领域，增选79号草原多功能恢复（域经济#1、RI 0.418居中、2028年），与71号高寒屏障、76号湖泊修复互补[POL:SD5-7]。71号与121号答辩充分，维持初稿。"}, {"name": "廖晓勇", "role": "副组长", "aff": "土壤污染防治", "rag_n": 7, "s1_ids": [108, 100, 105, 98], "s1_stmt": "土壤2035重要度居首，按城—农—矿场景与预警闭环去重推4项：108统领工业场地土水协同修复(RI0.26，[POL:SD2-3])，避免109/107重复占额；100面向大面积农田生态工程，可行性胜于101([POL:SD2-6]，[跨领域待统筹])；105独盖矿油田源头阻控([POL:SD2-4])；98补齐溯源预警前端([POL:SD2-5])。", "s37_stance": "accept", "s37_text": "认可组长权衡，接受初稿。初稿采纳去重建议暂缓109，留98、108、101形成“溯源—生技—土水协同”闭环。100虽重农田可行性，但RI 0.58居域首且已示范，同属[POL:SD2-6]的101更具2035前瞻性；105虽覆矿油田源控[POL:SD2-4]，但域第7且偏专。结合审查总评，33若调出应优先补生态等2席领域，土壤保持3席，建议报告正文兼顾农田与矿油田落地。", "s4_vote": "-#33 → +#79", "s4_stmt": "我认可初稿格局及土壤域留98、101、108三席的安排，本域不争名额，建议正文兼顾农田与矿油田落地。仅提1处调整：采纳葛全胜、崔保山意见，将初稿第7项（33）替换为生态域79（草原多功能恢复，[POL:SD5-7]），使远期第3的生态域恢复3席并与71、76互补。灾害域121填补极端气候防灾空白[POL:SD8-4]，赞成保留；全卷闭环完整，同意定稿。"}], "s2_ids": [108, 101, 109, 98], "dep_ids": [100, 105], "s2_stmt": "本域2035重要度居首，与廖晓勇共识留108（土水协同，全卷#3、RI0.26，[POL:SD2-3]）和98（源解析预警，[POL:SD2-5]）。分歧与候补复核：生物簇留101（2028前沿生技，全卷#8，[跨领域待统筹]），舍高RI的100（0.58）；留109（域经济#1、RI0.29，棕地安全利用，[POL:SD2-7]）与108互补，舍窄场景105（RI0.40，[POL:SD2-4]）；99偏基准、110偏软件、104近熟（2025、RI0.48）均不单列。", "rag_sum": 13}, {"idx": 2, "code": "SD3", "label": "水环境保护", "color": "#0891b2", "members": [{"name": "杨敏", "role": "组长", "aff": "水环境保护", "rag_n": 7, "s1_ids": [82, 92, 85, 93], "s1_stmt": "水环境按四簇择优（弃2024近熟89）：①工业资源化82（域第1、2033、RI 0.27差距大，合[POL:SD3-1]）；②饮水安全92（域第3、2026，全卷唯一无副产物精准消毒，合[POL:SD3-3]）；③难降解氧化85胜84/90/91（域第2，破铁泥危废痛点，合[POL:SD3-6]）；④低碳脱氮93胜86/94/87（2027，解低碳氮比能耗瓶颈，合[POL:SD3-7]）。", "s37_stance": "", "s37_text": "", "s4_vote": "-#33 → +#19", "s4_stmt": "水环境组接受留82、92、93三席，不争85/86；赞成葛全胜让出软性核算33，亦尊重71、121的答辩。需从水处理专业澄清：初稿以涉水交叉暂缓19属误判，本域三项不含膜分离，高端反渗透/纳滤膜仍依赖进口（RI 0.369居中，[POL:SD7-7]），舍19将致饮水与废水回用膜底座全卷缺位。建议用33换19补环保产业及涉水硬件短板；若全会终裁优先回补远期第3的生态79，我亦尊重统筹。"}, {"name": "俞汉青", "role": "副组长", "aff": "水环境保护", "rag_n": 6, "s1_ids": [82, 93, 86, 92], "s1_stmt": "面向2035污水低碳耗与资源能源循环转型[POL:SD3-7]，分簇择优推荐4项：82综合与三单维居域首、预计2033年且RI仅0.27，领衔工业废水资源化[POL:SD3-1]；93（自养深度脱氮）与86（碳分离能源化、域可能性#1）耦合实现碳氮分离与能源回收，优于高RI的85/94及2024成熟的89；92居域#3，系全卷唯一饮水与再生水精准消毒短板[POL:SD3-3]。", "s37_stance": "accept", "s37_text": "我接受初稿水环境留82、92、93三席并暂缓86的权衡。需说明：86（域可能性#1、RI 0.31）主攻进水碳捕集与厌氧供能，与93自养脱氮属碳氮分离耦合[POL:SD3-7]，并非简单重复；但25席受限，本域已获资源化82[POL:SD3-1]、精准消毒92及低碳脱氮93三独立链且已暂缓高RI的85。顾及全盘平衡，不争第4席，支持将调剂席位优先补给仅2席的生态、清洁生产或环保产业。", "s4_vote": "-#33 → +#79", "s4_stmt": "我赞同水环境保持82、92、93三席并尊重灾害留121、生态留71的答辩。建议仅作1处调整：采纳葛全胜组长意见调出偏软性评价的33号，将名额补给远期重要度第3却仅2席的生态领域，增选79号草原多功能恢复技术([POL:SD5-7])。另需说明，环保产业19号高性能膜([POL:SD7-7])与水域82/92/93实无重叠，86号碳分离与93号亦属耦合，受名额所限暂缓，建议正文统筹体现。"}], "s2_ids": [82, 92, 93, 85], "dep_ids": [86], "s2_stmt": "与副组长俞汉青共识82[POL:SD3-1]、92[POL:SD3-3]、93[POL:SD3-7]，将93调至第3；分歧在85与候补86。复核候补池：①86虽域可能性#1且与93耦合，但同属城镇污水低碳簇，并选将使高毒难降解工业废水高级氧化[POL:SD3-6]全卷缺位，故留域#2(56.8)、非均相中试的85破铁泥痛点；②84同簇已工程化且分低，弃；③83域#7(RI 0.44)偏单材小试，弃。82涉工业废水资源化[跨领域待统筹]，交阶段3并排PK。", "rag_sum": 13}, {"idx": 3, "code": "SD4", "label": "清洁生产", "color": "#059669", "members": [{"name": "曹宏斌", "role": "组长", "aff": "清洁生产", "rag_n": 6, "s1_ids": [52, 65, 66, 54], "s1_stmt": "剔除2024近熟(63/64)及偏窄或分册边缘项(56/57)，按四簇择优：52(域#1,RI 0.27)为重化工全过程控污机理底座[POL:SD4-1]；65(经济#2)解动力电池制造减排与退役闭环[POL:SD4-6]；66覆盖多行业大宗固废高值与毒害协同[POL:SD4-3][跨领域待统筹]；54攻克煤化工超低排污瓶颈[POL:SD4-7][跨领域待统筹]。", "s37_stance": "", "s37_text": "", "s4_vote": "-#33 → +#66", "s4_stmt": "感谢葛全胜组长顾全大局让出33号，也认可崔保山、陈晓清组长对71号高寒屏障与121号极端气候防灾空白的答辩，不赞成误删。我仅提1处调整：以清洁生产66号替换33号。尾矿、赤泥、冶炼渣与磷石膏等大宗固废高值利用与污染协同控制[POL:SD4-3]，与21号危废高温销毁非同质且全卷缺位；66号RI仅0.331居域后列、落后日欧，回补后清洁生产形成52-65-66三链闭环。余项赞同初稿。"}, {"name": "陈吕军", "role": "副组长", "aff": "清洁生产", "rag_n": 4, "s1_ids": [52, 65, 66], "s1_stmt": "立足跨行业带动与全生命周期闭环，去重推荐3项：①52以物质流构建重化工全过程控污图谱，域综合#1、RI 0.27、2029实现[POL:SD4-1]；②65打通电池制造与退役再生闭环，经济全卷#2、属环保主责[POL:SD4-6]；③66推动大宗固废跨行业高值利用与控污[POL:SD4-3]，与23交叉[跨领域待统筹]。54偏单行业且RI域首、57偏医药、63涉2024边界均舍弃。", "s37_stance": "", "s37_text": "", "s4_vote": "-#33 → +#66", "s4_stmt": "我仅提1处替换：采纳葛全胜让出第7项33号的统筹建议，补入清洁生产66号（大宗工业固废高值利用与污染协同控制）。初稿以危废21号替代66号系赛道误判：前者重高危废物高温销毁，后者攻尾矿、赤泥、磷石膏等跨行业高值循环与控污，二者互补不可替代[POL:OV-3][POL:SD4-3]，补入后与52、65构成全生命周期闭环。本组接受54暂缓，其余尊重各归口组长答辩，不误删71与121。"}], "s2_ids": [52, 65, 66, 54], "dep_ids": [], "s2_stmt": "与副组长共识定前三：52(域#1,RI 0.27)建重化工控污底座[POL:SD4-1]；65(经济#2)解电池退役闭环[POL:SD4-6]；66覆大宗固废高值控污[POL:SD4-3]，涉23交叉[跨领域待统筹]。回应异议：54虽RI域首但R仅0.16、2026实现，属煤化工全流程刚需[POL:SD4-7]，涉18交叉置第4[跨领域待统筹]交全体会PK。核候补池：57(域生活#1)偏医药分册；58(可能性#9)偏矿冶前端；55偏窄、56偏光电制造，均舍。", "rag_sum": 10}, {"idx": 4, "code": "SD5", "label": "生态保护与修复", "color": "#16a34a", "members": [{"name": "崔保山", "role": "组长", "aff": "生态保护与修复", "rag_n": 8, "s1_ids": [76, 70, 71, 79], "s1_stmt": "本域远期重要度稳居前三，按水生态、水保、高寒屏障、草原荒漠、滨海海洋与监测保护六簇去重，剔除偏海洋分册(80/81)后推荐4项：76居域第1及生活Top10，RI仅0.35，为湖泊系统方案[POL:SD5-6]；70居域第2，强流域水保[POL:SD5-2]；71居全卷安全第3，筑青藏屏障；79居域经济第1，促退化草原恢复[POL:SD5-7]。", "s37_stance": "modify", "s37_text": "71号不可替代，但生态域远期第3却仅2席确有缺口，建议增至3席。71专攻青藏高寒冻土、黑土滩与江河源涵养，居全卷安全#3，筑牢国家安全屏障[POL:SD5-7]；其RI 0.545系我国高原地域积累，非工程成熟，仍卡在乡土种源与极端气候稳态（2028）。70针对水蚀小流域水保[POL:SD5-2]，79面向北方退化草原多功能恢复（域经济#1、RI 0.418居中、2028）。建议留76、71并回补79（或70）。", "s4_vote": "-#33 → +#79", "s4_stmt": "赞同葛全胜组长让出33号，建议该席位回补生态原课题79，使生态由2席复至3席（71、76、79）：79居域经济#1、RI 0.418居中、预计2028年，补齐北方退化草原多功能恢复短板，与71（青藏高寒屏障、安全#3）、76（湖泊系统修复）共同支撑“两屏三带”及山水林田湖草治理（[POL:SD5-7][POL:OV-4]）。其余各域核心闭环及灾害121等独立链均赞同保留。"}], "s2_ids": [76, 70, 71, 79], "dep_ids": [], "s2_stmt": "本域远期重要度稳居前三，复核候补池后维持水生态、水保、高寒屏障、草原4条核心链(76/70/71/79)：77(草型湖泊，可能性#1)与75(河网，可能性#2)均与76同属河湖簇，76居域#1、生活Top10且RI仅0.35，系统集成度更优[POL:SD5-6]，因涉水生态湿地标[跨领域待统筹]；78(荒漠化，研发#1，RI=0.58)固沙技术偏熟，综合与经济生活均不及79，故同簇留79[POL:SD5-7]，并保留70[POL:SD5-2]及71(全卷安全#3)。", "rag_sum": 8}, {"idx": 5, "code": "SD6", "label": "化学品风险防控", "color": "#7c3aed", "members": [{"name": "胡立刚", "role": "组长", "aff": "化学品风险防控", "rag_n": 6, "s1_ids": [3, 8, 7], "s1_stmt": "本域分核放射(1/2)、应急替代(3/8)、暴露(7/12/4)、毒理(9–11)、纳米(5/6)五簇。1/2属《先进能源》核安全，依[CHARTER-01]剔除。推3、8、7成闭环：3(域#1、安全全卷#2、RI0.22)强事故预警[POL:SD6-1]；8(RI0.26)补源头替代[POL:SD6-2]；7(生活83全卷#8)胜12/4护健康[POL:SD6-3]。", "s37_stance": "", "s37_text": "", "s4_vote": "-#33 → +#79", "s4_stmt": "初稿保留了化学品应急(3)、源头替代(8)与重金属暴露评估(7)闭环，并与POPs减排(35)、生物安全(34)、危废(21)及室内净化(17)互补得当。结合答辩，同意葛全胜让出软性核算33号，回补远期第3的生态域草原多功能恢复(79)；支持保留青藏屏障(71)及填补极端气候防灾空白的121号。建议正文兼顾大宗固废重金属控污(66)等方向。"}], "s2_ids": [3, 8, 7], "dep_ids": [], "s2_stmt": "复核候补池后维持3、8、7三项闭环：1虽安全#1涉[POL:SD6-5]，但主责核设施与核电安全，依[CHARTER-01]归《先进能源》剔除；4(综合#12)与6(综合#11、RI0.38)场景偏窄不选；12(RI0.41域#1)与7同属暴露评估簇，7综合/生活(#8)/R占优且差距更大，留7护健康[POL:OV-6][POL:SD6-3]。3强应急[POL:SD6-1]；8控源头替代[POL:SD6-2][跨领域待统筹](涉20/35)；7[跨领域待统筹](涉99)。", "rag_sum": 6}, {"idx": 6, "code": "SD7", "label": "环保产业技术", "color": "#ea580c", "members": [{"name": "陈运法", "role": "组长", "aff": "环保产业技术", "rag_n": 7, "s1_ids": [21, 17, 19, 20], "s1_stmt": "按危废、人居空气、水膜与工业POPs四簇去重（剔除2024近熟项14及同簇项18/23），推荐4项独立装备材料链：21为域综合与安全#1，守牢危废处置底线[POL:SD7-3]；17为域生活#1，全卷唯一室内空气监测净化人居健康刚需[POL:SD7-6]；19破高端膜国产短板[POL:SD7-7][跨领域待统筹]；20为域经济#1，攻克工业POPs控排[POL:OV-3][跨领域待统筹]。", "s37_stance": "", "s37_text": "", "s4_vote": "-#33 → +#19", "s4_stmt": "赞同审查意见及葛全胜组长主动让出第7项（33号）的大局观，也尊重崔保山、陈晓清组长对71、121号核心防线的答辩，不主张跨领域拿绝对RI误删。环保产业远期排第6，已在POPs赛道服从统筹让位于35号，现仅2席。初稿以涉水交叉暂缓19号属误判：水环境3席（82/92/93）均未涉及膜材料，高端RO/NF膜仍受制美日[POL:SD7-7]。建议以19号置换第7项，补齐全卷核心治污材料与装备短板。"}], "s2_ids": [21, 17, 19, 20], "dep_ids": [], "s2_stmt": "逐项复核候补池后维持原4项：14预计2024年且域研发#1(0.44)，属近熟工艺剔除；18与19同属水处理簇，19为膜材料国产化底座[POL:SD7-7]，综合与通用性更优[跨领域待统筹]；23与21同属固废簇，保留域综合/安全#1的危废21[POL:SD7-3]；22虽综合#2但属生态修复、经济(61)与装备属性弱于域经济#1的20[POL:SD7-3][跨领域待统筹]；17为域生活#1且全卷唯一室内空气净化刚需[POL:SD7-6]。", "rag_sum": 7}, {"idx": 7, "code": "SD8", "label": "重大自然灾害", "color": "#dc2626", "members": [{"name": "陈晓清", "role": "组长", "aff": "重大自然灾害", "rag_n": 8, "s1_ids": [118, 115, 121, 120], "s1_stmt": "本域远期重要度升至第4，分簇去重推4项：118居全卷第1，为区划底座[POL:SD8-1]，胜125；115居全卷第2、域安全第1，攻强震灾害链断链[POL:SD8-2]，胜111；121以综合平台优先于113且RI 0.34差距大[跨领域待统筹]；120可能性全卷第4，补城市洪涝短临避险[POL:SD8-6]，胜119/117。涉海项归海洋分册，112偏社区治理暂备选。", "s37_stance": "defend", "s37_text": "主张保留121。它与28、118分属上下游：28为物理气候模式，118为静态区划底图[POL:SD8-1]，121耦合风险模型与实时监测，专攻极端气候复合巨灾跨部门防范[POL:SD8-4]。其居全卷第5（经济#3、安全#8），RI 0.336（域9/15，低于均0.35），R低正反映多灾种耦合瓶颈；因113、32未入选，弃121将致极端气候防灾空白。120属城市内涝水动力避险独立链[POL:SD8-6]，宜增席而非替代121。", "s4_vote": "-#33 → +#120", "s4_stmt": "同意调出第7项（33号）并坚守28、34、35号；支持保留71号青藏高原屏障[POL:SD5-7]。灾害域远期升至第4，重申121号主攻极端气候复合巨灾跨部门防范[POL:SD8-4]，与28、118号互补不可替代。建议将空缺增补本域120号（全卷#6、生活#7、RI 0.331），补齐城镇内涝短临预报与迁安避险独立短板[POL:SD8-6]，若统筹需先补生态亦尊重权衡。"}, {"name": "吴绍洪", "role": "副组长", "aff": "重大自然灾害", "rag_n": 5, "s1_ids": [118, 115, 121, 120], "s1_stmt": "本域远期升至第4，按四簇去重推荐4项：118为精细风险区划底图（全卷第1）[POL:SD8-1]；115攻克强震级联断链，优于111[POL:SD8-2]；121[跨领域待统筹]具平台集成优势且RI仅0.34，优于113，待全体会与全球变化域PK[POL:SD8-4]；120聚焦城镇内涝短临避险（可能性0.40），优于119/117/112[POL:SD8-6]。", "s37_stance": "", "s37_text": "", "s4_vote": "-#33 → +#79", "s4_stmt": "赞同初稿大局，仅建议以79号替换第7项33号：葛全胜组长已让出软性核算33号，回补仅2席且远期第3的生态域79号[POL:SD5-7]，与71、76号完善生态地理格局。我方坚持保留第25项121号：其与28号气候模式、118号风险区划属上下游分工[POL:OV-5][POL:SD8-4]，系全卷唯一极端气候综合防灾平台，不宜以120号替代；120号[POL:SD8-6]建议正文凸显。"}], "s2_ids": [118, 115, 121, 120], "dep_ids": [], "s2_stmt": "与副组长吴绍洪意见一致，本域远期升至第4，定稿118、115、121、120：118为区划底图[POL:OV-5]，115攻强震灾害链断链[POL:SD8-2]。候补池复核：121属跨部门综合平台且RI(0.34)差距大于113(0.40)，保留121并标[跨领域待统筹]交全体会PK[POL:SD8-4]；120具城市短临避险闭环，胜偏成熟的119(RI0.49)与工情监测117[POL:SD8-6]；112虽生活#1但偏社区治理安全低[POL:SD8-7]；123偏单点装备，均舍。", "rag_sum": 13}, {"idx": 8, "code": "SD9", "label": "全球环境变化", "color": "#9333ea", "members": [{"name": "葛全胜", "role": "组长", "aff": "全球环境变化", "rag_n": 9, "s1_ids": [28, 35, 34, 33], "s1_stmt": "本域远期重要度升幅居首（+3.6），分四簇去重推荐：28居域第1、RI仅0.30（域12/15），系气候预测核心[POL:SD9-7]；35域安全第1、RI0.29，支撑履约控排[POL:SD9-7]，与SD2-20交叉[跨领域待统筹]；34系全卷唯一国家生物安全防线[POL:SD9-6]，属本册刚需；33为全卷唯一碳核算与减碳评价技术[POL:SD9-3]，支撑NDC履约。", "s37_stance": "concede", "s37_text": "先澄清：33号融合清单核查、LCA与能源经济一般均衡模型，攻克本地因子缺失与跨行业减碳成本偏差，支撑国家自主贡献履约[POL:SD9-3]；其RI为0.374（域第8/15）、预计2028年，并非成熟常规项；且34兜底生物安全、35承接POPs履约，气候本体仅2席。但客观而言，33号已有清单基础、偏软性评价且R仅0.25；从全卷统筹出发，同意让出33号调回3席以补生态或实体短板，坚守28、34、35三项底线。", "s4_vote": "-#33 → +#79", "s4_stmt": "我履行答辩表态：全球变化让出偏软性的33号，坚守28[POL:SD9-7]、34、35三项底线；腾出席位优先回补仅2席的生态域，建议增补草原多功能恢复79号[POL:SD5-7]并保留青藏高原71号。同时支持保留灾害域121号：28号为气候模式上游，121号为极端气候风险防范下游[POL:SD8-4]，二者互补填补适应空白[POL:OV-5]；其余核心项宜维持。"}], "s2_ids": [28, 35, 34, 33], "dep_ids": [], "s2_stmt": "经复核，本域远期升幅居首（+3.6），维持四核心链：28为气候模式底座（#1、RI0.30）[POL:SD9-7]；35系POPs履约短板（安#1、RI0.29）[POL:SD9-7]，与SD2-20交叉[跨领域待统筹]；34为全卷唯一生物安全防线[POL:SD9-6]；33为全卷唯一碳核算评价[POL:SD9-3]。候补取舍：26属单点诊断弱于28；37虽居#2但RI0.50（域#1）且偏单一生境；32适应评估[POL:SD9-2]独特性弱于33；36局限于干旱区，均不替换。", "rag_sum": 9}], "gov": {"rag": {"name": "LocalRAG v2 离线档案库", "role": "2019年前封闭知识底座", "detail": "含 70 条九域均衡政策条款（<=2018-12-31）、3 条丛书边界章程、125 项二轮统计与课题卡（含域内 RI 均值与位次）。全流程累计被 15 位参与者调用 100 次，0 联网、0 泄露。", "rag_n": 99}, "deputy": {"name": "副组长异议保留分叉", "role": "制度化防淹没分支 (+3 项)", "detail": "强制保留分组会未被采纳的副组长核心意见：廖晓勇（土壤 #100 植物组合修复、#105 矿区油田源头控制）与俞汉青（水环境 #86 碳分离能源化），确保与 34 项主推荐合并形成 37 项复赛池（覆盖真实书目 23/25）。", "ids": [100, 105, 86]}, "chair_draft": {"name": "总组长统筹台 · 刘文清", "role": "Stage 3 跨领域 PK 与 2–4 弹性配额", "detail": "初稿按去重后独立技术链与闭环弹性分配（全球变化4；大气、土壤、水、化学品、灾害各3；清洁生产、生态、环保产业各2）。跨领域PK结论：①POPs赛道留35(2028、RI0.29域第14/15、安72)舍20(RI0.38)；②大气43/46与41构成监测—预测—调控闭环，与全球28物理气候模式、灾害121跨部门防范平台上下游互补并留；③化学品8(源头替代)与35互补，7、76、101因邻域未推99/37/22独担空白留任；④水环境留共识3项(82/92/93)，暂缓涉水交叉的19(2025)及单行业高RI的54(0.54域首)；⑤工业废物优先危废21，暂缓66。副组长异议取舍：土壤采纳廖晓勇去重意见暂缓109，但100(RI0.58域首)不敌前沿生技101、105偏专均暂缓；水环境暂缓与93同属低碳簇的俞汉青建议86及高RI近熟85(0.45)。", "rag_n": 11}, "auditor": {"name": "独立方法学审查席 · 王孝炯", "role": "Stage 3.5 红黄牌反馈校验节点", "detail": "初稿无分册越界、2024前近熟及同域重复硬伤（0红牌），大气闭环(41/43/46)与唯一民生安全项(17/34/92)保护得当。核心失衡在于配额倒挂与误判去重：全球变化占唯一4席(含软性核算33)，而远期第3的生态及清洁生产、环保产业各仅2席；且大宗固废66与危废21非同质，高性能膜19与水域82/92/93亦无重叠，生态70/79与灾害城市洪涝120均为独立缺口。建议全体会就33、71、121答辩，酌情从全球变化调1席回补生态(70/79)或66/19。\n\n• [黄牌] #33：全球变化在477人远期重要度居第9，初稿因承接POPs(35)与生物安全(34)扩至全场唯一4席；而原课题33属清单核查与减碳经济成本核算类软性评价工具(R仅0.25，2019年已有清单方法基础)，占满第4席挤压了生态、清洁生产与环保产业的独立实体技术链，请全球变化组长就其不可替代性答辩。\n• [黄牌] #71：生态保护与修复远期重要度稳居第3，初稿却压至仅2席(71、76)且未交代为何同时暂缓域内综合第2的水土保持(70，72.9)与第3的草原多功能恢复(79，72.5、域经济#1、RI 0.418域第6/15)；原课题71虽具安全Top10(#3)，但RI达0.545(域第2/15，高于域均0.41)且限于单一高寒区，请生态组长就71与70/79顺位及配额作答辩。\n• [黄牌] #121：原课题121分组会已标[跨领域待统筹]，偏重跨部门业务集成平台(R仅0.266)，与全球变化气候模式/风险链路(28)及同域多灾种区划(118)存在宏观功能衔接边界；同时同域分组会主推、全卷综合第6的独立城市内涝硬核赛道120(76.64、生活#7、可能性#4、RI 0.331域第10/15)被暂缓，请灾害组长厘清边界并答辩121与120的取舍。", "rag_n": 3}, "plenary": {"name": "全体大会审议席（13 票）", "role": "Stage 4 分布式投票汇聚节点", "detail": "13 位子领域正/副组长并行审议：13/13 全票采纳葛全胜让步意见删去 #33，全票保留 #17/#34/#46/#92/#71/#121；空缺回补投票 8 票投生态草原 #79、2 票投大宗固废 #66、2 票投高性能膜 #19、1 票投城市内涝 #120。"}, "final": {"name": "最终定稿输出树（25 项）", "role": "Stage 5 终稿落盘 · 19/25 (+4基线)", "detail": "综合方法学审查、归口答辩与全体13位专家评议共识，终稿仅作1处调整：采纳葛全胜组长让步与全体一致意见，调出偏软性核算、R仅0.247的原课题33，将名额回补远期第3却仅2席的生态域，依8票多数共识增补草原生态系统多功能恢复与提升技术（原课题79，域经济#1、RI 0.418居中、2028年），与71（青藏屏障、安全#3）、76（湖泊修复）共筑“两屏三带”屏障[POL:SD5-7]。71与121（极端气候防灾，与28、118互补）经答辩获全票认同予以保留；其余核心闭环不变，66、19、120等在正文统筹体现。"}}, "steps": [{"stage": "S1", "name": "阶段 1 · 九域分组工位独立初选", "active_layer": 0, "pool": 125, "hit_full": 25, "hit_label": "输入 125 候选题", "rag_cum": 30, "headline": "9 个分组讨论桌并行启动：13 位专家各自查 2019 年前档案库并独立初选", "focus_node": "SD9", "quote_who": "SD9 葛全胜（全球变化组长）", "quote": "本域远期重要度升幅居首（+3.6），分四簇去重推荐：28居域第1、RI仅0.30（域12/15），系气候预测核心[POL:SD9-7]；35域安全第1、RI0.29，支撑履约控排[POL:SD9-7]，与SD2-20交叉[跨领域待统筹]；34系全卷唯一国家生物安全防线[POL:SD9-6]，属本册刚需；33为全卷唯一碳核算与减碳评价技术[POL:SD9-3]，支撑NDC履约。", "tree_ops": [{"kind": "add", "txt": "SD9 葛全胜查 [POL:SD9-6] 首次捞出排 #92 的 #34 生物安全"}, {"kind": "add", "txt": "SD7 陈运法查 [POL:SD7-6] 将 #17 室内空气提至第 2 顺位"}, {"kind": "add", "txt": "SD1 谢品华查 [POL:SD1-6] 锁定 #43-#46-#41 监测建模调控闭环"}], "active_flows": ["rag_to_sd"], "flagged_sds": [], "rebuttal_sds": []}, {"stage": "S2", "name": "阶段 2 · 分组商议与异议分叉（候选池峰值）", "active_layer": 1, "pool": 37, "hit_full": 23, "hit_label": "37 候选池（命中 23/25 · 92%）", "rag_cum": 49, "headline": "9 组收敛出 34 项主分支 + 副组长异议分叉 3 项 = 37 项复赛池（核心 22/25、全口径 23/25）", "focus_node": "deputy", "quote_who": "SD2 土壤组（骆永明 / 廖晓勇）& SD3 水环境组（杨敏 / 俞汉青）", "quote": "主推树枝收敛 34 项（跨领域重叠仅贴 [跨领域待统筹] 标签，禁止提前单边自宫）；制度化异议分支独立保留廖晓勇 #100/#105 与俞汉青 #86，合计 37 项池已装入真实书目 23/25 项！", "tree_ops": [{"kind": "keep", "txt": "主推荐树枝：9 域共 34 项（覆盖 20/25 核心、22/25 全口径）"}, {"kind": "fork", "txt": "异议分叉分支：保留 #100/#105（土副）与 #86（水副），覆盖升至 23/25"}, {"kind": "info", "txt": "全书仅 #75（河网生境）与 #32（气候评估）未入 37 池"}], "active_flows": ["sd_to_pool", "sd_to_deputy"], "flagged_sds": [], "rebuttal_sds": []}, {"stage": "S3", "name": "阶段 3 · 主席台 37→25 零和压缩剪枝", "active_layer": 2, "pool": 25, "hit_full": 19, "hit_label": "25 初稿（19/25 · Tier3=3★）", "rag_cum": 59, "headline": "刘文清在主会议桌做跨领域 PK 与弹性配额：三大盲区全部晋级，同时触发 4 处剪枝权衡", "focus_node": "chair_draft", "quote_who": "总组长 刘文清（大会主席台）", "quote": "初稿按去重后独立技术链与闭环弹性分配（全球变化4；大气、土壤、水、化学品、灾害各3；清洁生产、生态、环保产业各2）。跨领域PK结论：①POPs赛道留35(2028、RI0.29域第14/15、安72)舍20(RI0.38)；②大气43/46与41构成监测—预测—调控闭环，与全球28物理气候模式、灾害121跨部门防范平台上下游互补并留；③化学品8(源头替代)与35互补，7、76、101因邻域未推99/37/22独担空白留任；④水环境留共识3项(82/92/93)，暂缓涉水交叉的19(2025)及单行业高RI的54(0.54域首)；⑤工业废物优先危废21，暂缓66。副组长异议取舍：土壤采纳廖晓勇去重意见暂缓109，但100(RI0.58域首)不敌前沿生技101、105偏专均暂缓；水环境暂缓与93同属低碳簇的俞汉青建议86及高RI近熟85(0.45)。", "tree_ops": [{"kind": "add", "txt": "成功晋级：#17 室内空气、#34 生物安全、#46 大气建模全部入初稿"}, {"kind": "prune", "txt": "对等剪枝：POPs 留 #35 剪 #20；土壤留 #98 缓 #105；水留 #93 缓 #86"}, {"kind": "warn", "txt": "误判剪枝：初稿将大宗固废 #66 视作与危废 #21 重叠而暂缓"}], "active_flows": ["pool_to_chair", "deputy_to_chair", "rag_to_chair"], "flagged_sds": [], "rebuttal_sds": []}, {"stage": "S3.5", "name": "阶段 3.5 · 独立方法学审查反馈环", "active_layer": 3, "pool": 25, "hit_full": 19, "hit_label": "0 红牌 · 3 条黄牌反馈环", "rag_cum": 62, "headline": "审查席王孝炯启动负反馈校验：明确保护 #17/#34/#46/#92，向 SD9/SD5/SD8 发出 3 条黄牌回环", "focus_node": "auditor", "quote_who": "方法学审查员 王孝炯（独立审查席）", "quote": "初稿无分册越界、2024前近熟及同域重复硬伤（0红牌），大气闭环(41/43/46)与唯一民生安全项(17/34/92)保护得当。核心失衡在于配额倒挂与误判去重：全球变化占唯一4席(含软性核算33)，而远期第3的生态及清洁生产、环保产业各仅2席；且大宗固废66与危废21非同质，高性能膜19与水域82/92/93亦无重叠，生态70/79与灾害城市洪涝120均为独立缺口。建议全体会就33、71、121答辩，酌情从全球变化调1席回补生态(70/79)或66/19。", "tree_ops": [{"kind": "warn", "txt": "黄牌反馈① → SD9 葛全胜：全球变化占唯一 4 席，#33 偏软性核算(R=0.25)"}, {"kind": "warn", "txt": "黄牌反馈② → SD5 崔保山：生态仅 2 席失衡，核查 #71 与 #70/#79 顺位"}, {"kind": "warn", "txt": "黄牌反馈③ → SD8 陈晓清：厘清 #121 与 #28/#118 边界，对照 #120"}, {"kind": "info", "txt": "纠偏声明：明确指出 #66 大宗固废与 #21 危废非同质、#19 膜与水不重叠"}], "active_flows": ["chair_to_auditor", "auditor_feedback"], "flagged_sds": ["SD9", "SD5", "SD8"], "rebuttal_sds": []}, {"stage": "S3.7", "name": "阶段 3.7 · 归口专业答辩与动态让步", "active_layer": 3, "pool": 25, "hit_full": 19, "hit_label": "葛全胜让出 #33 · #71/#121 获保", "rag_cum": 72, "headline": "3 位被标牌组长与 2 位副组长向主会议室举证答辩：全球变化主动剪去 #33 释放 1 席", "focus_node": "SD9", "quote_who": "葛全胜（让步）· 崔保山（增补）· 陈晓清（捍卫）", "quote": "【葛全胜】先澄清：33号融合清单核查、LCA与能源经济一般均衡模型，攻克本地因子缺失与跨行业减碳成本偏差，支撑国家自主贡献履约[POL:SD9-3]；其RI为0.374（域第8/15）、预计2028年，并非成熟常规项；且34兜底生物安全、35承接POPs履约，气候本体仅2席。但客观而言，33号已有清单基础、偏软性评价且R仅0.25；从全卷统筹出发，同意让出33号调回3席以补生态或实体短板，坚守28、34、35三项底线。 ｜ 【崔保山】71号不可替代，但生态域远期第3却仅2席确有缺口，建议增至3席。71专攻青藏高寒冻土、黑土滩与江河源涵养，居全卷安全#3，筑牢国家安全屏障[POL:SD5-7]；其RI 0.545系我国高原地域积累，…", "tree_ops": [{"kind": "prune", "txt": "SD9 葛全胜【让步】：主动让出软性核算 #33，死守 #28/#34/#35"}, {"kind": "keep", "txt": "SD5 崔保山【澄清】：#71 居安全 #3 不可替代，申请回补 #79 或 #70"}, {"kind": "keep", "txt": "SD8 陈晓清【捍卫】：#121 与 #28/#118 上下游互补，不可替代"}, {"kind": "info", "txt": "土副廖晓勇、水副俞汉青【接受】：认同主闭环，空缺请补 2 席领域"}], "active_flows": ["rebuttal_to_plenary"], "flagged_sds": ["SD9", "SD5", "SD8"], "rebuttal_sds": ["SD9", "SD5", "SD8", "SD2", "SD3"]}, {"stage": "S4", "name": "阶段 4 · 13 位专家全体大会分布式投票", "active_layer": 4, "pool": 25, "hit_full": 19, "hit_label": "13/13 删#33 · 8:2:2:1 补位", "rag_cum": 98, "headline": "全体会议室 13 条决策支路同步收敛：全票删 #33，8 票投生态 #79（#66 与 #19 各 2 票惜败）", "focus_node": "plenary", "quote_who": "全体 13 位子领域正/副组长（并行投票）", "quote": "【8 票投 #79】谢品华、骆永明、廖晓勇、俞汉青、崔保山、胡立刚、吴绍洪、葛全胜；【2 票投 #66】曹宏斌、陈吕军；【2 票投 #19】杨敏、陈运法；【1 票投 #120】陈晓清。13/13 全票赞成保留 #17/#34/#46/#92/#71/#121。", "tree_ops": [{"kind": "add", "txt": "8 票胜出分支：- #33 → + #79（草原多功能恢复，生态恢复 3 席）"}, {"kind": "prune", "txt": "2 票惜败分支：#66 大宗固废（清洁生产）、#19 高性能膜（环保产业+水）"}, {"kind": "keep", "txt": "13/13 全票锚定：#17、#34、#46 三大盲区突破项稳固保留"}], "active_flows": ["all_to_plenary"], "flagged_sds": [], "rebuttal_sds": []}, {"stage": "S5", "name": "阶段 5 · 总组长终稿定盘输出（25 项）", "active_layer": 5, "pool": 25, "hit_full": 19, "hit_label": "终稿 17 核心 / 19 全口径 (+4)", "rag_cum": 100, "headline": "系统收敛完成：25 项最终技术树落盘，Tier 3 创历史新高（3 项），43 智能体全流程 0 违规", "focus_node": "final", "quote_who": "总组长 刘文清（最终定稿）", "quote": "综合方法学审查、归口答辩与全体13位专家评议共识，终稿仅作1处调整：采纳葛全胜组长让步与全体一致意见，调出偏软性核算、R仅0.247的原课题33，将名额回补远期第3却仅2席的生态域，依8票多数共识增补草原生态系统多功能恢复与提升技术（原课题79，域经济#1、RI 0.418居中、2028年），与71（青藏屏障、安全#3）、76（湖泊修复）共筑“两屏三带”屏障[POL:SD5-7]。71与121（极端气候防灾，与28、118互补）经答辩获全票认同予以保留；其余核心闭环不变，66、19、120等在正文统筹体现。", "tree_ops": [{"kind": "add", "txt": "终稿实绩：一对一 13/17(+3) · 核心 17/25(+3) · 全口径 19/25(+4)"}, {"kind": "add", "txt": "Tier 3 突破：#17(#76)、#34(#92)、#46(#82) 历史新高 3 项"}, {"kind": "info", "txt": "V2.2 ∪ V2.3 仅 31 题覆盖 21/25 核心、23/25 全口径，探明共识边界"}], "active_flows": ["plenary_to_final"], "flagged_sds": [], "rebuttal_sds": []}], "final25": [{"idx": 1, "id": 3, "name": "化学品风险评估与事故应急预警及控制技术得到实际应用", "sd": "化学品环境风险防控", "rank": 10, "hit": "core", "star": false}, {"idx": 2, "id": 7, "name": "长期慢性低剂量重金属污染暴露健康风险评估关键技术得到实际应用", "sd": "化学品环境风险防控", "rank": 38, "hit": "extra", "star": false}, {"idx": 3, "id": 8, "name": "高风险化学品的全生命周期环境风险分析及环境友好替代品的筛查技术得到广泛应用", "sd": "化学品环境风险防控", "rank": 26, "hit": "core", "star": false}, {"idx": 4, "id": 17, "name": "室内空气微量污染物监测与净化技术得到广泛应用", "sd": "环保产业技术", "rank": 76, "hit": "core", "star": true}, {"idx": 5, "id": 21, "name": "危险废物超洁净协同处置技术", "sd": "环保产业技术", "rank": 44, "hit": "core", "star": false}, {"idx": 6, "id": 28, "name": "多尺度天气气候模式得到实际应用", "sd": "全球环境变化应对", "rank": 49, "hit": "core", "star": false}, {"idx": 7, "id": 34, "name": "生物安全防控设施与体系得到广泛应用", "sd": "全球环境变化应对", "rank": 92, "hit": "core", "star": true}, {"idx": 8, "id": 35, "name": "二噁英等无意产生的POPs减排及BAT/BEP技术得到实际应用", "sd": "全球环境变化应对", "rank": 55, "hit": "extra", "star": false}, {"idx": 9, "id": 41, "name": "大气复合污染协同优化调控技术开发成功", "sd": "大气污染防治", "rank": 36, "hit": "core", "star": false}, {"idx": 10, "id": 43, "name": "大气环境和气象要素光学立体监测网络得到广泛应用", "sd": "大气污染防治", "rank": 83, "hit": "core", "star": false}, {"idx": 11, "id": 46, "name": "自适应网格大气环境建模预测污染和精准控制技术得到广泛应用", "sd": "大气污染防治", "rank": 82, "hit": "core", "star": true}, {"idx": 12, "id": 52, "name": "重化工业污染基因图绘制完成并在重点行业污染全过程控制中得到应用", "sd": "清洁生产", "rank": 23, "hit": "core", "star": false}, {"idx": 13, "id": 65, "name": "大功率电池清洁生产与循环利用技术得到实际应用", "sd": "清洁生产", "rank": 25, "hit": "core", "star": false}, {"idx": 14, "id": 71, "name": "青藏高原生态修复与保护技术体系得到实际应用", "sd": "生态保护与修复", "rank": 43, "hit": "extra", "star": false}, {"idx": 15, "id": 76, "name": "富营养化湖泊生态修复的系统解决方案得到广泛应用", "sd": "生态保护与修复", "rank": 18, "hit": "core", "star": false}, {"idx": 16, "id": 79, "name": "草原生态系统多功能恢复与提升技术得到实际应用", "sd": "生态保护与修复", "rank": 22, "hit": "extra", "star": false}, {"idx": 17, "id": 82, "name": "基于新型树脂吸附的废水资源化技术得到广泛应用", "sd": "水环境保护", "rank": 27, "hit": "core", "star": false}, {"idx": 18, "id": 92, "name": "基于水质响应与剂量监控的高效紫外消毒技术得到广泛应用", "sd": "水环境保护", "rank": 98, "hit": "full", "star": false}, {"idx": 19, "id": 93, "name": "开发出用于废水生物深度脱氮的厌氧氨氧化技术", "sd": "水环境保护", "rank": 111, "hit": "full", "star": false}, {"idx": 20, "id": 98, "name": "土壤污染源解析、风险识别与预警技术得到广泛应用", "sd": "土壤污染防治", "rank": 17, "hit": "extra", "star": false}, {"idx": 21, "id": 101, "name": "现代生物技术在土壤污染防治与绿色修复中得到广泛应用", "sd": "土壤污染防治", "rank": 8, "hit": "core", "star": false}, {"idx": 22, "id": 108, "name": "场地土壤与地下水污染风险管控与协同精准修复技术得到广泛应用", "sd": "土壤污染防治", "rank": 3, "hit": "core", "star": false}, {"idx": 23, "id": 115, "name": "地震次生灾害链的风险判识、评价与控制技术得到实际应用", "sd": "重大自然灾害预判与防控", "rank": 2, "hit": "core", "star": false}, {"idx": 24, "id": 118, "name": "大比例尺、高精度自然灾害风险区划技术得到实际应用", "sd": "重大自然灾害预判与防控", "rank": 1, "hit": "core", "star": false}, {"idx": 25, "id": 121, "name": "开发出极端气候影响下综合风险防范技术平台", "sd": "重大自然灾害预判与防控", "rank": 5, "hit": "extra", "star": false}]};
+
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+const cbox = document.getElementById("cbox");
+
+let W = 600, H = 420, DPR = Math.min(window.devicePixelRatio || 1, 2);
+function resize() {
+  const r = cbox.getBoundingClientRect();
+  W = Math.max(260, Math.floor(r.width));
+  H = Math.max(240, Math.floor(r.height));
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener("resize", resize);
+resize();
+
+// Default: Wide spacious 2D top-down conference room + hierarchical tree (1-click smooth tilt to 3D!)
+let yaw = 0.0, pitch = 1.55, dist = 855;
+let targetYaw = 0.0, targetPitch = 1.55, targetDist = 855;
+let dragging = false, lx = 0, ly = 0, dx0 = 0, dy0 = 0;
+
+function project(x, y, z) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 = x * cy - z * sy;
+  const z1 = x * sy + z * cy;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const y2 = y * cp - z1 * sp;
+  const z2 = y * sp + z1 * cp;
+  const fov = Math.min(W * 0.86, H * 1.62);
+  const sc = fov / Math.max(120, dist + z2);
+  return { sx: W * 0.505 + x1 * sc, sy: H * 0.505 + y2 * sc, scale: sc, depth: z2 };
+}
+
+// Wide, generously spaced 5-column hierarchical tree inside the 16:9 Conference Room (SD1 top -> SD9 bottom!)
+const sdNodes = D.groups.map((g, i) => {
+  const z = 168 - i * 42;
+  return {
+    key: g.code,
+    kind: "sd",
+    label: g.code + " " + g.members.map(m => m.name).join("·"),
+    sub: g.label.slice(0, 4) + " (" + g.s2_ids.length + "项)",
+    color: g.color,
+    x: -330, y: -4, z,
+    data: g,
+    sx: 0, sy: 0, sc: 1
+  };
+});
+
+// Layer 1: 37-Item Pool Tree Convergence Nodes (spread wide with clear connecting lines!)
+const poolClusters = [
+  { key: "P_A", label: "气·土·水主链枝", sub: "11 项 (含#46/#92)", x: -158, y: -12, z: 112, color: "#2563eb", from: [0,1,2] },
+  { key: "P_B", label: "清产·生态·化品枝", sub: "11 项 (含#66/#70)", x: -158, y: -12, z: 0, color: "#059669", from: [3,4,5] },
+  { key: "P_C", label: "产业·灾害·全球枝", sub: "12 项 (含#17/#34)", x: -158, y: -12, z: -112, color: "#7c3aed", from: [6,7,8] },
+];
+
+const specialNodes = {
+  rag: { key: "rag", kind: "gov", label: "2019年前档案库", sub: "LocalRAG v2 (100次)", x: -158, y: -12, z: 204, color: "#059669", sx:0, sy:0, sc:1 },
+  deputy: { key: "deputy", kind: "gov", label: "副组长异议分叉", sub: "+3 项 (#100/105/86)", x: -158, y: -14, z: -204, color: "#d97706", sx:0, sy:0, sc:1 },
+  chair_draft: { key: "chair_draft", kind: "gov", label: "主席台 · 刘文清", sub: "S3 统筹 37→25 初稿", x: 18, y: -16, z: 18, color: "#2563eb", sx:0, sy:0, sc:1 },
+  auditor: { key: "auditor", kind: "gov", label: "审查席 · 王孝炯", sub: "S3.5 0红3黄牌校验", x: 18, y: -14, z: -154, color: "#dc2626", sx:0, sy:0, sc:1 },
+  plenary: { key: "plenary", kind: "gov", label: "全体大会 (13 票)", sub: "S4 8:2:2:1 投票汇聚", x: 188, y: -16, z: 0, color: "#0f172a", sx:0, sy:0, sc:1 },
+  final: { key: "final", kind: "gov", label: "终稿输出树 25 项", sub: "19/25 (+4) · T3=3★", x: 335, y: -18, z: 0, color: "#059669", sx:0, sy:0, sc:1 },
+};
+
+const allClickable = [...sdNodes, ...Object.values(specialNodes)];
+
+// Draw an isometric 3D architectural box (table, podium, bookshelf, room floor slab)
+function drawBox3D(cx, cy, cz, w, h, d, topCol, sideCol1, sideCol2, strokeCol) {
+  const hw = w/2, hd = d/2;
+  const pts = [
+    [cx-hw, cy, cz-hd], [cx+hw, cy, cz-hd], [cx+hw, cy, cz+hd], [cx-hw, cy, cz+hd],
+    [cx-hw, cy+h, cz-hd], [cx+hw, cy+h, cz-hd], [cx+hw, cy+h, cz+hd], [cx-hw, cy+h, cz+hd]
+  ].map(p => project(p[0], p[1], p[2]));
+
+  function poly(idxs, fill, stroke) {
+    ctx.beginPath();
+    idxs.forEach((id, k) => k === 0 ? ctx.moveTo(pts[id].sx, pts[id].sy) : ctx.lineTo(pts[id].sx, pts[id].sy));
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.9; ctx.stroke(); }
+  }
+  // Draw visible vertical sides then top
+  poly([3,2,6,7], sideCol1, strokeCol);
+  poly([1,2,6,5], sideCol2, strokeCol);
+  poly([0,1,2,3], topCol, strokeCol);
+}
+
+// Draw BOLD, unmistakable tree branch (smooth cubic S-curve + arrowhead + animated glowing agent packet!)
+function drawBranch3D(p0, p1, color, active, dashed, tNow, lift = 10, phase = 0) {
+  const mx1 = p0.x + (p1.x - p0.x) * 0.45;
+  const mx2 = p0.x + (p1.x - p0.x) * 0.55;
+  const segs = 22;
+  const pts2d = [];
+  ctx.beginPath();
+  for (let i = 0; i <= segs; i++) {
+    const u = i / segs;
+    const iu = 1 - u;
+    const x = iu*iu*iu*p0.x + 3*iu*iu*u*mx1 + 3*iu*u*u*mx2 + u*u*u*p1.x;
+    const z = iu*iu*iu*p0.z + 3*iu*iu*u*p0.z + 3*iu*u*u*p1.z + u*u*u*p1.z;
+    const y = (p0.y * iu + p1.y * u) - Math.sin(u * Math.PI) * lift;
+    const pr = project(x, y, z);
+    pts2d.push(pr);
+    if (i === 0) ctx.moveTo(pr.sx, pr.sy);
+    else ctx.lineTo(pr.sx, pr.sy);
+  }
+  ctx.save();
+  if (dashed) ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = active ? 1.55 : 0.85;
+  ctx.globalAlpha = active ? 0.88 : 0.36;
+  ctx.stroke();
+
+  // Refined crisp directional arrowhead at 62% along the curve
+  const midIdx = Math.floor(segs * 0.62);
+  const a0 = pts2d[midIdx - 1], a1 = pts2d[midIdx];
+  if (a0 && a1) {
+    const ang = Math.atan2(a1.sy - a0.sy, a1.sx - a0.sx);
+    const sz = active ? 4.8 : 3.4;
+    ctx.setLineDash([]);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = active ? 0.9 : 0.42;
+    ctx.beginPath();
+    ctx.moveTo(a1.sx, a1.sy);
+    ctx.lineTo(a1.sx - sz * Math.cos(ang - 0.38), a1.sy - sz * Math.sin(ang - 0.38));
+    ctx.lineTo(a1.sx - sz * Math.cos(ang + 0.38), a1.sy - sz * Math.sin(ang + 0.38));
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  if (active) {
+    const u = ((tNow * 0.00052) + phase) % 1;
+    const iu = 1 - u;
+    const x = iu*iu*iu*p0.x + 3*iu*iu*u*mx1 + 3*iu*u*u*mx2 + u*u*u*p1.x;
+    const z = iu*iu*iu*p0.z + 3*iu*iu*u*p0.z + 3*iu*u*u*p1.z + u*u*u*p1.z;
+    const y = (p0.y * iu + p1.y * u) - Math.sin(u * Math.PI) * lift;
+    const pr = project(x, y, z);
+    ctx.beginPath();
+    ctx.arc(pr.sx, pr.sy, 3.0 * Math.max(0.8, pr.scale), 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 5;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+  }
+}
+
+// State
+let curStep = 0;
+let playing = true;
+let timer = null;
+let selectedKey = "SD9";
+
+function setStep(idx) {
+  curStep = (idx + D.steps.length) % D.steps.length;
+  const s = D.steps[curStep];
+  document.getElementById("hudStage").innerHTML = `<b>${s.stage}</b> · ${s.name.split("·")[1] || s.name}`;
+  document.getElementById("hudMetric").innerHTML = `状态：<b>${s.hit_label}</b>`;
+  document.getElementById("stTag").textContent = s.name;
+  document.getElementById("stHead").textContent = s.headline;
+  document.getElementById("qWho").textContent = s.quote_who;
+  document.getElementById("qTxt").textContent = s.quote;
+
+  const ul = document.getElementById("opList");
+  ul.innerHTML = "";
+  const mapLbl = { add: "新增", keep: "保留", fork: "分叉", warn: "黄牌", prune: "剪枝", info: "说明" };
+  s.tree_ops.forEach(op => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="op-badge op-${op.kind}">${mapLbl[op.kind] || "节点"}</span><span>${op.txt}</span>`;
+    ul.appendChild(li);
+  });
+
+  document.querySelectorAll(".step-btn").forEach((b, i) => {
+    b.classList.toggle("cur", i === curStep);
+    b.classList.toggle("done", i < curStep);
+  });
+
+  if (s.focus_node) inspectNode(s.focus_node, false);
+}
+
+function inspectNode(key, switchTab) {
+  selectedKey = key;
+  const box = document.getElementById("nodeInspector");
+  const sd = sdNodes.find(n => n.key === key);
+  if (sd) {
+    const g = sd.data;
+    box.innerHTML = `
+      <div class="node-box">
+        <h4 style="color:${g.color}">${g.code} · ${g.label}（分组工位）</h4>
+        <div class="node-meta">S2 主推荐：${g.s2_ids.map(x => "#"+x).join("、")} ${g.dep_ids.length ? "｜ 副组长异议：" + g.dep_ids.map(x=>"#"+x).join("、") : ""} ｜ RAG 调用 ${g.rag_sum} 次</div>
+        <div style="font-size:11px;color:var(--muted)">${g.s2_stmt}</div>
+      </div>
+      ${g.members.map(m => `
+        <div class="node-box">
+          <h4>${m.name}（${m.role}）<span style="font-weight:400;font-size:10.5px;color:var(--muted)"> · RAG ${m.rag_n}次 · 投票 ${m.s4_vote || "—"}</span></h4>
+          <div class="node-meta">${m.aff}</div>
+          ${m.s37_text ? `<div style="font-size:10.8px;margin-bottom:4px;color:var(--vio)"><b>S3.7 答辩(${m.s37_stance})：</b>${m.s37_text}</div>` : ""}
+          <div style="font-size:10.8px;color:var(--muted)"><b>S4 审议：</b>${m.s4_stmt || m.s1_stmt}</div>
+        </div>
+      `).join("")}
+    `;
+  } else if (D.gov[key]) {
+    const g = D.gov[key];
+    box.innerHTML = `
+      <div class="node-box">
+        <h4>${g.name}</h4>
+        <div class="node-meta">${g.role}${g.rag_n ? " · 检索 " + g.rag_n + " 次" : ""}</div>
+        <div style="font-size:11px;color:var(--muted);white-space:pre-line">${g.detail}</div>
+      </div>
+    `;
+  }
+  if (switchTab) switchPane("node");
+}
+
+function switchPane(name) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.t === name));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === "p-" + name));
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchPane(t.dataset.t)));
+
+// Populate Stepper & Final 25
+const stepper = document.getElementById("stepper");
+const shortStepNames = ["S1 初选", "S2 37池", "S3 25稿", "S3.5 审查", "S3.7 答辩", "S4 13票", "S5 定稿"];
+D.steps.forEach((s, i) => {
+  const b = document.createElement("div");
+  b.className = "step-btn";
+  b.textContent = shortStepNames[i] || s.stage;
+  b.addEventListener("click", () => { stopPlay(); setStep(i); });
+  stepper.appendChild(b);
+});
+
+const f25Box = document.getElementById("f25Box");
+D.final25.forEach(it => {
+  const d = document.createElement("div");
+  d.className = "f25-item";
+  const lbl = it.hit === "core" ? "核心" : (it.hit === "full" ? "全口径" : "权衡");
+  d.innerHTML = `<span class="f25-id">#${it.id}</span><div>${it.star ? '<b style="color:var(--ok)">★</b> ' : ""}${it.name}<div style="font-size:9.8px;color:var(--muted)">${it.sd} · 排#${it.rank}</div></div><span class="f25-pill ${it.hit}">${lbl}</span>`;
+  f25Box.appendChild(d);
+});
+
+// Controls
+function startPlay() {
+  stopPlay();
+  playing = true;
+  const b = document.getElementById("btnPlay");
+  b.textContent = "⏸ 推演中"; b.classList.add("on");
+  timer = setInterval(() => setStep(curStep + 1), 4500);
+}
+function stopPlay() {
+  playing = false;
+  const b = document.getElementById("btnPlay");
+  b.textContent = "▶ 播放"; b.classList.remove("on");
+  if (timer) { clearInterval(timer); timer = null; }
+}
+document.getElementById("btnPlay").addEventListener("click", () => playing ? stopPlay() : startPlay());
+document.getElementById("btnPrev").addEventListener("click", () => { stopPlay(); setStep(curStep - 1); });
+document.getElementById("btnNext").addEventListener("click", () => { stopPlay(); setStep(curStep + 1); });
+
+const btnIso = document.getElementById("btnIso");
+const btnTop = document.getElementById("btnTop");
+btnIso.addEventListener("click", () => {
+  targetYaw = -0.18; targetPitch = 0.72; targetDist = 980;
+  btnIso.classList.add("on"); btnTop.classList.remove("on");
+});
+btnTop.addEventListener("click", () => {
+  targetYaw = 0.0; targetPitch = 1.55; targetDist = 855;
+  btnTop.classList.add("on"); btnIso.classList.remove("on");
+});
+
+// Mouse drag + click
+cbox.addEventListener("pointerdown", e => {
+  dragging = true; lx = e.clientX; ly = e.clientY; dx0 = lx; dy0 = ly;
+  cbox.setPointerCapture(e.pointerId);
+});
+cbox.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  targetYaw += (e.clientX - lx) * 0.006;
+  targetPitch = Math.max(0.22, Math.min(1.52, targetPitch + (e.clientY - ly) * 0.006));
+  lx = e.clientX; ly = e.clientY;
+});
+cbox.addEventListener("pointerup", e => {
+  dragging = false;
+  if (Math.hypot(e.clientX - dx0, e.clientY - dy0) < 6) {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null, bestD = 32;
+    allClickable.forEach(n => {
+      const dist2 = Math.hypot(n.sx - mx, n.sy - my);
+      if (dist2 < bestD) { bestD = dist2; best = n; }
+    });
+    if (best) inspectNode(best.key, true);
+  }
+});
+cbox.addEventListener("wheel", e => {
+  e.preventDefault();
+  targetDist = Math.max(480, Math.min(1100, targetDist + e.deltaY * 0.45));
+}, { passive: false });
+
+// Main 60fps 3D Isometric Conference Room + Decision Tree Render Loop
+function draw(tNow) {
+  yaw += (targetYaw - yaw) * 0.12;
+  pitch += (targetPitch - pitch) * 0.12;
+  dist += (targetDist - dist) * 0.12;
+
+  ctx.clearRect(0, 0, W, H);
+  const st = D.steps[curStep];
+  const flows = new Set(st.active_flows);
+  const flagged = new Set(st.flagged_sds);
+  const rebuts = new Set(st.rebuttal_sds);
+
+  // 1. Wide 16:9 Isometric Conference Room Architectural Floor Slab + Translucent Back Glass Wall
+  drawBox3D(0, 36, 0, 810, 12, 470, "#ffffff", "#e2e8f0", "#cbd5e1", "#cbd5e1");
+  const bwPts = [[-405, -28, -235], [405, -28, -235], [405, 36, -235], [-405, 36, -235]].map(p => project(p[0], p[1], p[2]));
+  ctx.beginPath();
+  bwPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy));
+  ctx.closePath();
+  ctx.fillStyle = "rgba(226, 232, 240, 0.35)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Architectural blueprint floor grid inside the conference room
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+  ctx.lineWidth = 0.7;
+  for (let gx = -360; gx <= 360; gx += 45) {
+    const a = project(gx, 35.5, -225), b = project(gx, 35.5, 225);
+    ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+  }
+  for (let gz = -200; gz <= 200; gz += 40) {
+    const a = project(-390, 35.5, gz), b = project(390, 35.5, gz);
+    ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+  }
+
+  // Zone floor carpets (subtle architectural zoning)
+  function zonePad(cx, cz, w, d, fill, border, label) {
+    const hw = w/2, hd = d/2;
+    const pts = [[cx-hw,35,cz-hd],[cx+hw,35,cz-hd],[cx+hw,35,cz+hd],[cx-hw,35,cz+hd]].map(p => project(p[0],p[1],p[2]));
+    ctx.beginPath();
+    pts.forEach((p, i) => i===0 ? ctx.moveTo(p.sx,p.sy) : ctx.lineTo(p.sx,p.sy));
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke();
+    const lp = project(cx, 35, cz + hd + 10);
+    ctx.fillStyle = "#64748b";
+    ctx.font = `700 ${Math.max(9, Math.round(10 * lp.scale))}px var(--font-s)`;
+    ctx.textAlign = "center";
+    ctx.fillText(label, lp.sx, lp.sy);
+  }
+  zonePad(-330, 0, 128, 390, "rgba(37,99,235,0.05)", "rgba(37,99,235,0.22)", "① 九域分组工位区");
+  zonePad(18, -32, 152, 325, "rgba(15,23,42,0.04)", "rgba(100,116,139,0.26)", "② 主席台与审查区");
+  zonePad(262, 0, 224, 224, "rgba(5,150,105,0.05)", "rgba(5,150,105,0.24)", "③ 全体表决与终稿区");
+
+  // 2. Physical 3D Furniture & Seated Expert Agent Pins inside the Conference Room
+  sdNodes.forEach(n => {
+    const isHl = (selectedKey === n.key || flagged.has(n.key) || rebuts.has(n.key));
+    drawBox3D(n.x, 23, n.z, 56, 13, 24, isHl ? "#eff6ff" : "#f8fafc", "#cbd5e1", "#94a3b8", isHl ? n.color : "#94a3b8");
+    n.data.members.forEach((m, mi) => {
+      const offX = n.x - 36;
+      const offZ = n.z + (n.data.members.length > 1 ? (mi === 0 ? -7 : 7) : 0);
+      const body = project(offX, 24, offZ);
+      const head = project(offX, 15, offZ);
+      ctx.beginPath(); ctx.moveTo(body.sx, body.sy); ctx.lineTo(head.sx, head.sy);
+      ctx.strokeStyle = n.color; ctx.lineWidth = 3.2 * head.scale; ctx.stroke();
+      ctx.beginPath(); ctx.arc(head.sx, head.sy - 2 * head.scale, 3.4 * head.scale, 0, Math.PI * 2);
+      ctx.fillStyle = n.color; ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 0.8; ctx.stroke();
+    });
+  });
+  // 2b. Archive Bookshelf (LocalRAG v2)
+  drawBox3D(specialNodes.rag.x, 12, specialNodes.rag.z, 76, 24, 26, "#dcfce7", "#86efac", "#4ade80", "#059669");
+  // 2c. Main Plenary Conference Table + Auditor Desk
+  drawBox3D(18, 20, 18, 96, 16, 134, "#ffffff", "#cbd5e1", "#94a3b8", "#3b82f6");
+  drawBox3D(18, 22, -154, 78, 14, 36, "#fef2f2", "#fca5a5", "#f87171", "#dc2626");
+  // 2d. Plenary Voting Console & Final Output Board
+  drawBox3D(188, 22, 0, 64, 14, 126, "#f1f5f9", "#cbd5e1", "#94a3b8", "#475569");
+  drawBox3D(335, 4, 0, 18, 32, 136, "#ecfdf5", "#a7f3d0", "#34d399", "#059669");
+
+  // 3. Hierarchical Complex-Systems Decision Tree Edges (Left -> Right + Feedback Loops!)
+  // 3a. RAG -> SD breakout tables
+  sdNodes.forEach((n, i) => {
+    if (flows.has("rag_to_sd") && (i === 0 || i === 1 || i === 6 || i === 8)) {
+      drawBranch3D(specialNodes.rag, n, "#059669", true, true, tNow, 26, i * 0.21);
+    }
+  });
+  // 3b. SD1..SD9 -> 3 Pool Cluster Hubs (34 main recommendations)
+  poolClusters.forEach((cl, ci) => {
+    cl.from.forEach((sdi, k) => {
+      const sd = sdNodes[sdi];
+      drawBranch3D(sd, cl, sd.color, flows.has("sd_to_pool"), false, tNow, 12, (ci*3+k)*0.11);
+    });
+  });
+  // 3c. Deputy Dissent Fork (SD2 & SD3 -> Deputy Node)
+  drawBranch3D(sdNodes[1], specialNodes.deputy, "#d97706", flows.has("sd_to_deputy"), true, tNow, 24, 0.15);
+  drawBranch3D(sdNodes[2], specialNodes.deputy, "#d97706", flows.has("sd_to_deputy"), true, tNow, 20, 0.55);
+
+  // 3d. Pool Clusters + Deputy -> Chair Draft (37 -> 25 compression)
+  poolClusters.forEach((cl, i) => {
+    drawBranch3D(cl, specialNodes.chair_draft, cl.color, flows.has("pool_to_chair"), false, tNow, 16, i * 0.3);
+  });
+  drawBranch3D(specialNodes.deputy, specialNodes.chair_draft, "#d97706", flows.has("deputy_to_chair"), true, tNow, 18, 0.2);
+  if (flows.has("rag_to_chair")) {
+    drawBranch3D(specialNodes.rag, specialNodes.chair_draft, "#059669", true, true, tNow, 32, 0.4);
+  }
+
+  // 3e. Chair Draft -> Auditor -> Yellow Card Feedback Loops back to SD9, SD5, SD8!
+  drawBranch3D(specialNodes.chair_draft, specialNodes.auditor, "#dc2626", flows.has("chair_to_auditor"), false, tNow, 18, 0.1);
+  [8, 4, 7].forEach((sdi, k) => {
+    drawBranch3D(specialNodes.auditor, sdNodes[sdi], "#d97706", flows.has("auditor_feedback"), true, tNow, 58, k * 0.3);
+  });
+
+  // 3f. Rebuttals (SD9, SD5, SD8, SD2, SD3 -> Plenary)
+  [8, 4, 7, 1, 2].forEach((sdi, k) => {
+    if (flows.has("rebuttal_to_plenary")) {
+      drawBranch3D(sdNodes[sdi], specialNodes.plenary, "#7c3aed", true, false, tNow, 68, k * 0.19);
+    }
+  });
+
+  // 3g. Chair Draft -> Plenary (13 votes) -> Final 25 Output Tree
+  drawBranch3D(specialNodes.chair_draft, specialNodes.plenary, "#2563eb", flows.has("all_to_plenary"), false, tNow, 14, 0.2);
+  if (flows.has("all_to_plenary")) {
+    sdNodes.forEach((n, i) => {
+      drawBranch3D(n, specialNodes.plenary, n.color, true, false, tNow, 54, i * 0.11);
+    });
+  }
+  drawBranch3D(specialNodes.plenary, specialNodes.final, "#059669", flows.has("plenary_to_final"), false, tNow, 16, 0.1);
+
+  // 4. Draw Tree Nodes & Expert Agent Pins (depth-sorted!)
+  const renderList = [];
+  sdNodes.forEach(n => {
+    const p = project(n.x, n.y, n.z);
+    n.sx = p.sx; n.sy = p.sy; n.sc = p.scale;
+    renderList.push({ ...n, depth: p.depth, kind: "sd" });
+  });
+  poolClusters.forEach(cl => {
+    const p = project(cl.x, cl.y, cl.z);
+    renderList.push({ ...cl, sx: p.sx, sy: p.sy, sc: p.scale, depth: p.depth, kind: "cluster" });
+  });
+  Object.values(specialNodes).forEach(n => {
+    const p = project(n.x, n.y, n.z);
+    n.sx = p.sx; n.sy = p.sy; n.sc = p.scale;
+    renderList.push({ ...n, depth: p.depth, kind: "gov" });
+  });
+  renderList.sort((a, b) => b.depth - a.depth);
+
+  renderList.forEach(nd => {
+    const isSel = (selectedKey === nd.key);
+    const isFlag = flagged.has(nd.key);
+    const isReb = rebuts.has(nd.key);
+    const baseP = project(nd.x, 22, nd.z);
+
+    // Thin vertical stem connecting table to elevated tree node
+    ctx.beginPath();
+    ctx.moveTo(baseP.sx, baseP.sy);
+    ctx.lineTo(nd.sx, nd.sy);
+    ctx.strokeStyle = isSel ? nd.color : "rgba(100,116,139,0.45)";
+    ctx.lineWidth = isSel ? 1.8 : 1;
+    ctx.stroke();
+
+    // Compact crisp academic complex-systems node card
+    const f1 = Math.max(7.8, Math.round((nd.kind === "gov" ? 10.2 : 8.6) * nd.sc));
+    const f2 = Math.max(7.0, Math.round(7.8 * nd.sc));
+    ctx.font = `700 ${f1}px var(--font-s)`;
+    const w1 = ctx.measureText(nd.label).width;
+    ctx.font = `500 ${f2}px var(--font-s)`;
+    const w2 = (nd.kind === "sd" ? 0 : ctx.measureText(nd.sub || "").width);
+    const bw = Math.max(w1, w2) + 12;
+    const bh = (nd.kind === "sd") ? (f1 + 7) : (f1 + f2 + 9);
+
+    ctx.fillStyle = isSel ? "#ffffff" : "rgba(255, 255, 255, 0.94)";
+    ctx.strokeStyle = isFlag ? "#d97706" : (isReb ? "#7c3aed" : (isSel ? nd.color : "#cbd5e1"));
+    ctx.lineWidth = (isSel || isFlag || isReb) ? 2.0 : 1.0;
+    ctx.beginPath();
+    ctx.roundRect(nd.sx - bw/2, nd.sy - bh/2, bw, bh, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Left accent bar on each tree node
+    ctx.fillStyle = isFlag ? "#d97706" : nd.color;
+    ctx.fillRect(nd.sx - bw/2, nd.sy - bh/2 + 1.5, 3, bh - 3);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = `700 ${f1}px var(--font-s)`;
+    ctx.textAlign = "center";
+    if (nd.kind === "sd") {
+      ctx.fillText(nd.label, nd.sx + 1, nd.sy + f1 * 0.34);
+    } else {
+      ctx.fillText(nd.label, nd.sx + 1, nd.sy - 1);
+      ctx.fillStyle = "#475569";
+      ctx.font = `500 ${f2}px var(--font-s)`;
+      ctx.fillText(nd.sub || "", nd.sx + 1, nd.sy + f2 + 1);
+    }
+
+    // Yellow card badge if flagged in S3.5
+    if (isFlag) {
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.roundRect(nd.sx + bw/2 - 14, nd.sy - bh/2 - 8, 22, 12, 3);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 8px var(--font-m)";
+      ctx.fillText("黄牌", nd.sx + bw/2 - 3, nd.sy - bh/2 + 1);
+    }
+  });
+
+  requestAnimationFrame(draw);
+}
+
+setStep(0);
+startPlay();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

@@ -231,6 +231,33 @@
       if (text(f.caption)) fig.append(el("figcaption", "", text(f.caption)));
       return fig;
     }
+    function demoNode(d) {
+      if (!text(d?.href)) return null;
+      const box = el("div", "demo-card");
+      const head = el("div", "demo-head");
+      const info = el("div", "demo-info");
+      if (text(d.title)) info.append(el("h3", "demo-title", text(d.title)));
+      if (text(d.desc)) info.append(el("p", "demo-desc", text(d.desc)));
+      const btn = el("a", "demo-link", text(d.linkText) || "打开全屏交互演示 ↗");
+      btn.href = text(d.href);
+      btn.target = "_blank";
+      btn.rel = "noopener noreferrer";
+      head.append(info, btn);
+      box.append(head);
+      if (d.embed) {
+        const frameWrap = el("div", "demo-frame-wrap");
+        const iframe = document.createElement("iframe");
+        iframe.src = text(d.href);
+        iframe.title = text(d.title) || "动态流程仿真演示";
+        iframe.loading = "lazy";
+        iframe.className = "demo-frame";
+        if (Number.isFinite(d.height)) iframe.style.height = d.height + "px";
+        frameWrap.append(iframe);
+        box.append(frameWrap);
+      }
+      if (text(d.caption)) box.append(el("p", "demo-caption", text(d.caption)));
+      return box;
+    }
     function blockNode(b) {
       if (!b) return null;
       if (text(b.h3)) return el("h3", "block-h3", text(b.h3));
@@ -239,6 +266,7 @@
       if (b.steps) return listNode(b.steps, true);
       if (b.table) return tableNode(b.table);
       if (b.img) return figureNode(b.img);
+      if (b.demo) return demoNode(b.demo);
       if (b.note) return el("p", "callout", text(b.note));
       return null;
     }
